@@ -1,0 +1,26 @@
+{
+  "name": "ATS Short drama",
+  "short_name": "ATS Drama",
+  "description": "ATS Short drama \u2014 Watch Chinese short dramas with Myanmar subtitles, coins & VIP.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#022c22",
+  "theme_color": "#022c22",
+  "icons": [
+    {
+      "src": "./ats-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./ats-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
