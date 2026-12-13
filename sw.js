@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ats-drama-v1';
-const APP_SHELL = ['./', './index.html', './manifest.json', './ats-icon.png'];
+const CACHE_NAME = 'ats-drama-v2';
+const APP_SHELL = ['./', './index.html', './manifest.json', './ats-icon.png?v=2'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
