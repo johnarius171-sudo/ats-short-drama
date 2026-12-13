@@ -11,13 +11,13 @@
   "theme_color": "#022c22",
   "icons": [
     {
-      "src": "./ats-icon.png",
+      "src": "./ats-drama-icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./ats-icon.png",
+      "src": "./ats-drama-icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
