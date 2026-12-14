@@ -483,46 +483,10 @@
 
     <!-- ==================== CATALOG VIEW ==================== -->
     <main id="catalogView" class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 fade-up">
-      <!-- User VIP 1-Month Status Card -->
-      <section id="userVipStatusCard" class="hidden relative chinese-gold-glow mb-6 rounded-2xl border border-amber-400/40 bg-emerald-900/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-start gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center shrink-0">
-            <i data-lucide="crown" class="w-5 h-5 text-amber-400"></i>
-          </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 id="userVipCardTitle" class="text-sm sm:text-base font-bold text-white">VIP Member (1 Month)</h3>
-              <span id="userVipCardBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700 text-slate-200">Free</span>
-            </div>
-            <p id="userVipCardDesc" class="text-xs sm:text-sm text-emerald-200/85 mt-1">
-              Monthly VIP Pass unlocks all episodes.
-            </p>
-            <p id="userVipCountdownText" class="hidden mt-1.5 text-xs sm:text-sm font-semibold text-amber-300 font-mono"></p>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            id="userBuyVipQuickBtn"
-            class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-amber-500/20 transition flex items-center gap-1.5"
-          >
-            <i data-lucide="sparkles" class="w-4 h-4"></i>
-            <span>Buy VIP 1 Month</span>
-          </button>
-          <button
-            type="button"
-            id="userBuyVip3MQuickBtn"
-            class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-300 hover:from-emerald-300 hover:to-amber-200 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-emerald-500/20 transition flex items-center gap-1.5"
-          >
-            <i data-lucide="crown" class="w-4 h-4"></i>
-            <span>VIP 3 Months: <span class="line-through opacity-65 font-normal">30,000</span> 27,500 MMK</span>
-          </button>
-        </div>
-      </section>
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
           <h2 class="text-xl sm:text-2xl font-bold text-white">Chinese Short Drama Series</h2>
-          <p class="text-xs sm:text-sm text-emerald-200/80 mt-1">5 Coins per episode &bull; Monthly VIP Pass unlocks all episodes.</p>
+          <p class="text-xs sm:text-sm text-emerald-200/80 mt-1">Unlock episodes with Coins &bull; Top up Coins anytime via Payslip.</p>
         </div>
         <div class="relative w-full sm:w-64">
           <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-emerald-300/70">
@@ -590,7 +554,7 @@
               </div>
               <h3 id="lockedEpTitle" class="text-base sm:text-lg font-bold text-white">Episode Locked</h3>
               <p class="text-xs sm:text-sm text-emerald-200/85 mt-1 max-w-sm">
-                Unlock this episode for <span id="lockedEpCostText" class="font-bold text-amber-300">5 Coins</span> or get a Monthly VIP Pass.
+                Unlock this episode for <span id="lockedEpCostText" class="font-bold text-amber-300">5 Coins</span>.
               </p>
               <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
                 <button
@@ -606,7 +570,7 @@
                   id="lockedTopupBtn"
                   class="px-4 py-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-600/60 text-white font-medium text-xs sm:text-sm transition"
                 >
-                  Buy Coins / VIP
+                  Buy Coins
                 </button>
               </div>
             </div>
@@ -906,10 +870,7 @@
             <label class="block text-xs font-medium text-emerald-200 mb-1">Initial Coins</label>
             <input id="createUserCoins" type="number" min="0" value="0" class="w-full px-3.5 py-2 rounded-xl bg-emerald-950/80 border border-emerald-700/70 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
-          <label class="inline-flex items-center gap-2 text-xs text-emerald-100 cursor-pointer">
-            <input id="createUserVip" type="checkbox" class="w-4 h-4 rounded border-emerald-600 text-emerald-500" />
-            <span>Activate Monthly VIP Pass</span>
-          </label>
+          <input id="createUserVip" type="checkbox" class="hidden" />
           <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold text-sm transition">
             Create Account
           </button>
@@ -1084,8 +1045,10 @@
             <option value="coins:600:2000">600 Coins — 2,000 MMK</option>
             <option value="coins:1500:5000">1,500 Coins — 5,000 MMK</option>
             <option value="coins:3000:10000">3,000 Coins — 10,000 MMK</option>
-            <option value="vip:0:10000">Monthly VIP Pass (All Episodes) — 10,000 MMK</option>
-            <option value="vip3:0:27500">VIP 3 Months Pass (30,000 → 27,500 MMK Discount) — 27,500 MMK</option>
+            <option value="coins:4500:15000">4,500 Coins — 15,000 MMK</option>
+            <option value="coins:6200:20000">6,200 Coins — 20,000 MMK (+200 Bonus)</option>
+            <option value="coins:9500:30000">9,500 Coins — 30,000 MMK (+500 Bonus)</option>
+            <option value="coins:16500:50000">16,500 Coins — 50,000 MMK (+1,500 Bonus)</option>
           </select>
         </div>
 
@@ -1976,88 +1939,11 @@
     }
 
     // ==================== VIP HELPERS ====================
-    function isProfileVipActive(profile) {
-      if (!profile || !profile.vip_until) return false;
-      return new Date(profile.vip_until).getTime() > Date.now();
+    function isProfileVipActive() {
+      return false;
     }
 
-    function getRemainingVipMDH(vipUntilIso) {
-      const diff = Math.max(0, new Date(vipUntilIso || 0).getTime() - Date.now());
-      if (diff <= 0) return { months: 0, days: 0, hours: 0, minutes: 0 };
-      const totalHours = Math.floor(diff / (60 * 60 * 1000));
-      const months = Math.floor(totalHours / (30 * 24));
-      const remAfterMonths = totalHours % (30 * 24);
-      const days = Math.floor(remAfterMonths / 24);
-      const hours = remAfterMonths % 24;
-      const minutes = Math.floor((diff % (60 * 60 * 1000)) / (60 * 1000));
-      return { months, days, hours, minutes };
-    }
-
-    function formatVipMDH(mdh) {
-      return `${mdh.months} Month${mdh.months === 1 ? '' : 's'} ${mdh.days} Day${mdh.days === 1 ? '' : 's'} ${mdh.hours} Hour${mdh.hours === 1 ? '' : 's'}`;
-    }
-
-    function formatVipMDHCompact(mdh) {
-      return `${mdh.months}m ${mdh.days}d ${mdh.hours}h`;
-    }
-
-    function refreshUserVipCard() {
-      if (!currentSession || currentSession.role === 'admin' || !currentProfile) {
-        userVipStatusCard.classList.add('hidden');
-        return;
-      }
-      userVipStatusCard.classList.remove('hidden');
-      const vip3Btn = document.getElementById('userBuyVip3MQuickBtn');
-
-      if (isProfileVipActive(currentProfile)) {
-        const mdh = getRemainingVipMDH(currentProfile.vip_until);
-        const monthsLabel = currentProfile.vip_months === 3 ? '3 Months' : '1 Month';
-        userVipCardTitle.textContent = `VIP Member (${monthsLabel})`;
-        userVipCardBadge.textContent = 'Active VIP';
-        userVipCardBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400 text-slate-950';
-        userVipCardDesc.textContent = `Auto-expires on ${new Date(currentProfile.vip_until).toLocaleString()}.`;
-        userVipCountdownText.textContent = `Remaining: ${formatVipMDH(mdh)} (${mdh.months} လ ${mdh.days} ရက် ${mdh.hours} နာရီ)`;
-        userVipCountdownText.classList.remove('hidden');
-        userBuyVipQuickBtn.classList.add('hidden');
-        if (vip3Btn) vip3Btn.classList.add('hidden');
-      } else if (currentProfile.vip_status === 'stopped') {
-        userVipCardTitle.textContent = 'VIP Membership Stopped';
-        userVipCardBadge.textContent = 'Stopped by Admin';
-        userVipCardBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/80 text-white';
-        userVipCardDesc.textContent = 'Your VIP pass was stopped by Admin.';
-        userVipCountdownText.textContent = 'Remaining: 0 Months 0 Days 0 Hours';
-        userVipCountdownText.classList.remove('hidden');
-        userBuyVipQuickBtn.classList.remove('hidden');
-        if (vip3Btn) vip3Btn.classList.remove('hidden');
-      } else if (currentProfile.vip_until && new Date(currentProfile.vip_until).getTime() <= Date.now()) {
-        userVipCardTitle.textContent = 'VIP Pass Expired';
-        userVipCardBadge.textContent = 'Expired';
-        userVipCardBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-600 text-slate-200';
-        userVipCardDesc.textContent = 'Your VIP pass has ended automatically.';
-        userVipCountdownText.textContent = 'Remaining: 0 Months 0 Days 0 Hours';
-        userVipCountdownText.classList.remove('hidden');
-        userBuyVipQuickBtn.classList.remove('hidden');
-        if (vip3Btn) vip3Btn.classList.remove('hidden');
-      } else {
-        userVipCardTitle.textContent = 'VIP Member (1 Month)';
-        userVipCardBadge.textContent = 'Free Account';
-        userVipCardBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700 text-slate-200';
-        userVipCardDesc.textContent = 'Buy Monthly VIP (10,000 MMK) to unlock all episodes and track remaining Months, Days & Hours.';
-        userVipCountdownText.classList.add('hidden');
-        userBuyVipQuickBtn.classList.remove('hidden');
-        if (vip3Btn) vip3Btn.classList.remove('hidden');
-      }
-    }
-
-    userBuyVipQuickBtn.addEventListener('click', () => {
-      packageSelect.value = 'vip:0:10000';
-      openTopupModal();
-    });
-
-    document.getElementById('userBuyVip3MQuickBtn').addEventListener('click', () => {
-      packageSelect.value = 'vip3:0:27500';
-      openTopupModal();
-    });
+    function refreshUserVipCard() {}
 
         const DEFAULT_SERIES_DATA = [
       {
@@ -2321,7 +2207,7 @@
         const chatBtnEl = document.getElementById('openUserChatBtn');
         if (chatBtnEl) chatBtnEl.classList.add('hidden');
         navVipBadge.classList.add('hidden');
-        userVipStatusCard.classList.add('hidden');
+        if (userVipStatusCard) userVipStatusCard.classList.add('hidden');
         openAdminBtn.classList.remove('hidden');
         const pendingCount = paymentSlips.filter((s) => s.status === 'pending').length;
         if (pendingCount > 0) {
@@ -3862,7 +3748,7 @@
       userAccountsList.innerHTML = '';
       const q = adminUserSearch.value.trim().toLowerCase();
       const vipCount = userAccounts.filter((u) => isProfileVipActive(u)).length;
-      adminUserStats.textContent = `Total Members: ${userAccounts.length} • VIP Active: ${vipCount}`;
+      adminUserStats.textContent = `Total Members: ${userAccounts.length}`;
 
       const filteredUsers = userAccounts.filter((u) => {
         const activeVip = isProfileVipActive(u);
@@ -3881,7 +3767,7 @@
 
       filteredUsers.forEach((u) => {
         const activeVip = isProfileVipActive(u);
-        let vipInfoHtml = '<span class="px-2 py-1 rounded-lg bg-slate-700/80 text-slate-300 text-[11px] font-semibold">Free</span>';
+        let vipInfoHtml = '';
         let remainingLine = '';
 
         if (activeVip) {
@@ -3912,28 +3798,6 @@
         `;
 
         const actionWrap = row.lastElementChild;
-        if (activeVip) {
-          const stopBtn = document.createElement('button');
-          stopBtn.type = 'button';
-          stopBtn.className = 'px-2.5 py-1 rounded-lg bg-red-500 hover:bg-red-400 text-white text-xs font-bold transition';
-          stopBtn.textContent = 'Stop VIP';
-          stopBtn.addEventListener('click', () => setAdminUserVip(u, 0));
-          actionWrap.appendChild(stopBtn);
-        } else {
-          const grantBtn = document.createElement('button');
-          grantBtn.type = 'button';
-          grantBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-emerald-950 text-xs font-bold transition';
-          grantBtn.textContent = 'Grant 1M VIP';
-          grantBtn.addEventListener('click', () => setAdminUserVip(u, 1));
-          actionWrap.appendChild(grantBtn);
-
-          const grant3MBtn = document.createElement('button');
-          grant3MBtn.type = 'button';
-          grant3MBtn.className = 'px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-bold transition';
-          grant3MBtn.textContent = 'Grant 3M VIP';
-          grant3MBtn.addEventListener('click', () => setAdminUserVip(u, 3));
-          actionWrap.appendChild(grant3MBtn);
-        }
 
         const resetPwdBtn = document.createElement('button');
         resetPwdBtn.type = 'button';
