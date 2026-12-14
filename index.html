@@ -1687,9 +1687,13 @@
               <span id="uploadAutoDurationPreview" class="font-bold text-emerald-200">Auto</span>
             </div>
           </div>
-          <div>
+          <div id="uploadEpCoinsWrap">
             <label class="block text-xs font-medium text-emerald-200 mb-1">Coin Price (0 = Free, default 5)</label>
             <input id="uploadEpCoins" type="number" min="0" max="999" value="5" class="w-full px-3.5 py-2 rounded-xl bg-emerald-950/80 border border-emerald-700/70 text-sm text-white placeholder-emerald-400/50 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          </div>
+          <div id="uploadEpCoinsLockedNote" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-400/35 text-xs text-amber-200">
+            <span class="font-bold text-amber-300">Auto Pricing (Admin):</span>
+            <span id="uploadEpCoinsLockedVal">Ep 1 = Free (0 Coins) • Ep 2+ = 5 Coins</span>
           </div>
           <div>
             <label class="block text-xs font-medium text-emerald-200 mb-1">Video File (.mp4, .webm)</label>
@@ -1738,7 +1742,7 @@
             <label class="block text-xs font-medium text-emerald-200 mb-1">Account Permit (Role)</label>
             <select id="createUserRole" class="w-full px-3.5 py-2 rounded-xl bg-emerald-950/80 border border-emerald-700/70 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
               <option value="user">Viewer Account</option>
-              <option value="uploader">Admin (Video Upload Only)</option>
+              <option value="uploader">Admin (Upload Video &amp; Support Chat)</option>
             </select>
           </div>
           <div id="createUserCoinsWrap">
@@ -2181,7 +2185,7 @@
             <label for="editEpDurationInput" class="block text-xs font-semibold text-slate-700 mb-1">Duration</label>
             <input id="editEpDurationInput" type="text" required placeholder="02:30" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
-          <div>
+          <div id="editEpCoinsWrap">
             <label for="editEpCoinsInput" class="block text-xs font-semibold text-slate-700 mb-1">Coins</label>
             <input id="editEpCoinsInput" type="number" min="0" max="999" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
@@ -3206,7 +3210,7 @@
         const isOwner = currentSession.role === 'admin';
         navUsername.textContent = isOwner
           ? `${currentSession.username} (Owner)`
-          : `${currentSession.username} (Upload Admin)`;
+          : `${currentSession.username} (Admin)`;
         openTopupBtn.classList.add('hidden');
         const chatBtnEl = document.getElementById('openUserChatBtn');
         if (chatBtnEl) chatBtnEl.classList.add('hidden');
@@ -3214,7 +3218,7 @@
         if (userVipStatusCard) userVipStatusCard.classList.add('hidden');
         openAdminBtn.classList.remove('hidden');
         const adminBtnLabel = openAdminBtn.querySelector('span:not(#adminPendingBadge)');
-        if (adminBtnLabel) adminBtnLabel.textContent = isOwner ? 'Owner Panel' : 'Upload Video';
+        if (adminBtnLabel) adminBtnLabel.textContent = isOwner ? 'Owner Panel' : 'Admin Panel';
         const pendingCount = isOwner ? paymentSlips.filter((s) => s.status === 'pending').length : 0;
         if (pendingCount > 0) {
           adminPendingBadge.textContent = pendingCount;
@@ -3505,7 +3509,7 @@
       watchView.classList.add('hidden');
       adminView.classList.remove('hidden');
 
-      const ownerOnlyTabs = ['slips', 'users', 'coins', 'chat'];
+      const ownerOnlyTabs = ['slips', 'users', 'coins'];
       document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
         const t = btn.dataset.adminTab;
         if (isUploaderRole() && ownerOnlyTabs.includes(t)) {
@@ -3515,6 +3519,17 @@
         }
       });
 
+      const epCoinsWrap = document.getElementById('uploadEpCoinsWrap');
+      const epCoinsNote = document.getElementById('uploadEpCoinsLockedNote');
+      if (epCoinsWrap && epCoinsNote) {
+        epCoinsWrap.classList.toggle('hidden', isUploaderRole());
+        epCoinsNote.classList.toggle('hidden', !isUploaderRole());
+      }
+      const editEpCoinsWrapEl = document.getElementById('editEpCoinsWrap');
+      if (editEpCoinsWrapEl) {
+        editEpCoinsWrapEl.classList.toggle('hidden', isUploaderRole());
+      }
+
       if (isUploaderRole()) {
         const uploadBtn = document.querySelector('.admin-tab-btn[data-admin-tab="upload"]');
         if (uploadBtn) uploadBtn.click();
@@ -3522,6 +3537,7 @@
           await loadCatalogFromSupabase();
         } catch (err) {}
         renderAdminUploadTargets();
+        if (typeof startAdminChatThreadsListener === 'function') startAdminChatThreadsListener();
         return;
       }
 
@@ -4553,7 +4569,14 @@
       const durInput = document.getElementById('uploadEpDuration');
       const target = seriesList.find((s) => s.id === uploadTargetSeries.value);
       const maxEpNum = target ? target.episodes.reduce((m, item) => Math.max(m, Number(item.num) || 0), 0) : 0;
-      if (epPreview) epPreview.textContent = `Episode ${maxEpNum + 1}`;
+      const nextAutoEp = maxEpNum + 1;
+      if (epPreview) epPreview.textContent = `Episode ${nextAutoEp}`;
+      const lockedValEl = document.getElementById('uploadEpCoinsLockedVal');
+      if (lockedValEl) {
+        lockedValEl.textContent = nextAutoEp === 1
+          ? 'Ep 1 = Free (0 Coins) • Ep 2+ = 5 Coins'
+          : `Ep ${nextAutoEp} = 5 Coins (Auto Locked)`;
+      }
       if (durPreview && durInput && !document.getElementById('uploadVideoFile').files[0]) {
         durInput.value = 'Auto';
         durPreview.textContent = 'Auto';
@@ -4581,7 +4604,9 @@
       if (!canUploadVideo() || !isFirebaseReady()) return;
 
       const seriesId = uploadTargetSeries.value;
-      const coinPrice = Math.max(0, Math.floor(Number(document.getElementById('uploadEpCoins').value) || 0));
+      const coinPrice = isUploaderRole()
+        ? (nextNum === 1 ? 0 : 5)
+        : Math.max(0, Math.floor(Number(document.getElementById('uploadEpCoins').value) || 0));
       const videoFile = document.getElementById('uploadVideoFile').files[0];
       const videoUrl = document.getElementById('uploadVideoUrl').value.trim();
       const target = seriesList.find((s) => s.id === seriesId);
@@ -4822,7 +4847,7 @@
         row.className = 'rounded-xl bg-emerald-950/60 border border-emerald-800/60 px-4 py-3 flex flex-wrap items-center justify-between gap-2';
         row.innerHTML = `
           <div>
-            <p class="text-sm font-bold text-white flex items-center gap-2">${escapeHtml(u.username)}${u.role === 'uploader' ? '<span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold">Upload Admin</span>' : ''}</p>
+            <p class="text-sm font-bold text-white flex items-center gap-2">${escapeHtml(u.username)}${u.role === 'uploader' ? '<span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold">Admin</span>' : ''}</p>
             <p class="text-xs text-emerald-300/70">Joined: ${escapeHtml(new Date(u.created_at).toLocaleDateString())}</p>
             ${remainingLine}
           </div>
@@ -5164,7 +5189,9 @@
       if (!newTitle) return;
       const newNum = Math.max(1, Math.floor(Number(editEpNumInput.value) || ep.num));
       const newDuration = editEpDurationInput.value.trim() || ep.duration || '02:30';
-      const newCoins = Math.max(0, Math.floor(Number(editEpCoinsInput.value) || 0));
+      const newCoins = isUploaderRole()
+        ? (newNum === 1 ? 0 : 5)
+        : Math.max(0, Math.floor(Number(editEpCoinsInput.value) || 0));
       const newVideoFile = editEpVideoFileInput.files[0];
 
       const btn = editEpisodeForm.querySelector('button[type="submit"]');
@@ -5512,13 +5539,17 @@
     }
 
     function renderChatMessageBubble(m, viewerRole) {
-      const isMine = m.sender_role === viewerRole;
+      const isStaffViewer = viewerRole === 'admin' || viewerRole === 'uploader';
+      const isStaffSender = m.sender_role === 'admin' || m.sender_role === 'uploader';
+      const isMine = isStaffViewer ? isStaffSender : m.sender_role === 'user';
       const alignCls = isMine ? 'items-end' : 'items-start';
       const bubbleCls = isMine
         ? 'bg-emerald-500 text-emerald-950 rounded-2xl rounded-br-sm'
         : 'bg-emerald-900/90 text-white border border-emerald-700/70 rounded-2xl rounded-bl-sm';
       const timeStr = m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-      const senderLabel = m.sender_role === 'admin' ? 'Owner' : (m.sender_name || 'User');
+      const roleTag = m.sender_role === 'admin' ? 'Owner' : (m.sender_role === 'uploader' ? 'Admin' : 'Member');
+      const baseName = m.sender_name || (m.sender_role === 'admin' ? 'johnarius171' : (m.sender_role === 'uploader' ? 'Admin' : 'Member'));
+      const senderLabel = `${baseName} (${roleTag})`;
 
       let attachHtml = '';
       if (m.attachment_url) {
@@ -5584,7 +5615,7 @@
         last_sender_role: senderRole,
         updated_at: now,
         unread_by_admin: senderRole === 'user',
-        unread_by_user: senderRole === 'admin'
+        unread_by_user: senderRole === 'admin' || senderRole === 'uploader'
       }, { merge: true });
     }
 
@@ -5593,7 +5624,7 @@
       if (userChatMetaUnsub) { userChatMetaUnsub(); userChatMetaUnsub = null; }
       if (chatThreadsUnsub) { chatThreadsUnsub(); chatThreadsUnsub = null; }
 
-      if (isAdminRole()) {
+      if (canUploadVideo()) {
         startAdminChatThreadsListener();
       } else {
         const badge = document.getElementById('userChatUnreadBadge');
@@ -5624,7 +5655,7 @@
     const userChatClearAttachBtn = document.getElementById('userChatClearAttachBtn');
 
     function openUserChatModal() {
-      if (!currentSession || isAdminRole()) return;
+      if (!currentSession || canUploadVideo()) return;
       userChatModal.classList.remove('hidden');
       if (db) {
         db.collection('support_chats').doc(currentSession.id).set({ unread_by_user: false }, { merge: true }).catch(() => {});
@@ -5721,7 +5752,7 @@
     const adminChatClearAttachBtn = document.getElementById('adminChatClearAttachBtn');
 
     function startAdminChatThreadsListener() {
-      if (!db || !isAdminRole()) return;
+      if (!db || !canUploadVideo()) return;
       if (chatThreadsUnsub) return;
       chatThreadsUnsub = db.collection('support_chats').onSnapshot((snap) => {
         const threads = [];
@@ -5821,7 +5852,7 @@
     if (adminChatForm) {
       adminChatForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!isAdminRole() || !activeAdminChatUserId) {
+        if (!canUploadVideo() || !activeAdminChatUserId) {
           showToast('Select a user conversation first.', 'error');
           return;
         }
@@ -5835,7 +5866,7 @@
             chatUserId: activeAdminChatUserId,
             chatUsername: adminChatActiveTitle ? adminChatActiveTitle.textContent : 'User',
             chatEmail: adminChatActiveSub ? adminChatActiveSub.textContent : '',
-            senderRole: 'admin',
+            senderRole: isAdminRole() ? 'admin' : 'uploader',
             text,
             file
           });
