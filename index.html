@@ -1725,33 +1725,27 @@
 
       <!-- TAB 3: CREATE USER ACCOUNT -->
       <section id="adminUsersTab" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <form id="createUserForm" class="rounded-2xl bg-emerald-900/60 border border-emerald-800/70 p-5 space-y-3.5">
+        <form id="createUserForm" class="rounded-2xl bg-emerald-900/60 border border-amber-500/35 p-5 space-y-3.5">
           <h3 class="text-base font-bold text-white flex items-center gap-2">
-            <i data-lucide="user-plus" class="w-4 h-4 text-emerald-400"></i>
-            <span>Create User Account</span>
+            <i data-lucide="shield-plus" class="w-4 h-4 text-amber-400"></i>
+            <span>Create Admin Account</span>
           </h3>
+          <p class="text-xs text-emerald-200/75 leading-relaxed">
+            Admin permit: Upload Video (Ep 1 Free, Ep 2+ = 5 Coins locked) &amp; Support Chat only. No Payment Slips or Coin settings.
+          </p>
           <div>
-            <label class="block text-xs font-medium text-emerald-200 mb-1">Username</label>
-            <input id="createUsername" type="text" required placeholder="New username" class="w-full px-3.5 py-2 rounded-xl bg-emerald-950/80 border border-emerald-700/70 text-sm text-white placeholder-emerald-400/50 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <label class="block text-xs font-medium text-emerald-200 mb-1">Admin Username</label>
+            <input id="createUsername" type="text" required placeholder="New admin username" class="w-full px-3.5 py-2 rounded-xl bg-emerald-950/80 border border-emerald-700/70 text-sm text-white placeholder-emerald-400/50 focus:outline-none focus:ring-2 focus:ring-amber-400" />
           </div>
           <div>
             <label class="block text-xs font-medium text-emerald-200 mb-1">Password</label>
-            <input id="createUserPassword" type="text" required placeholder="Set password" class="w-full px-3.5 py-2 rounded-xl bg-emerald-950/80 border border-emerald-700/70 text-sm text-white placeholder-emerald-400/50 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <input id="createUserPassword" type="text" required placeholder="Set password (min 6 chars)" class="w-full px-3.5 py-2 rounded-xl bg-emerald-950/80 border border-emerald-700/70 text-sm text-white placeholder-emerald-400/50 focus:outline-none focus:ring-2 focus:ring-amber-400" />
           </div>
-          <div>
-            <label class="block text-xs font-medium text-emerald-200 mb-1">Account Permit (Role)</label>
-            <select id="createUserRole" class="w-full px-3.5 py-2 rounded-xl bg-emerald-950/80 border border-emerald-700/70 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-              <option value="user">Viewer Account</option>
-              <option value="uploader">Admin (Upload Video &amp; Support Chat)</option>
-            </select>
-          </div>
-          <div id="createUserCoinsWrap">
-            <label class="block text-xs font-medium text-emerald-200 mb-1">Initial Coins</label>
-            <input id="createUserCoins" type="number" min="0" value="0" class="w-full px-3.5 py-2 rounded-xl bg-emerald-950/80 border border-emerald-700/70 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-          </div>
+          <input id="createUserRole" type="hidden" value="uploader" />
+          <input id="createUserCoins" type="hidden" value="0" />
           <input id="createUserVip" type="checkbox" class="hidden" />
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold text-sm transition">
-            Create Account
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-emerald-950 font-bold text-sm transition">
+            Create Admin Account
           </button>
         </form>
 
@@ -1770,8 +1764,8 @@
           </div>
           <div id="adminUserFilterBar" class="flex flex-wrap gap-1.5 mb-3">
             <button type="button" data-user-filter="all" class="user-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500 text-emerald-950 transition">All</button>
-            <button type="button" data-user-filter="vip" class="user-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-emerald-950/70 text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60 transition">VIP Active</button>
-            <button type="button" data-user-filter="free" class="user-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-emerald-950/70 text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60 transition">Free / Expired</button>
+            <button type="button" data-user-filter="admin" class="user-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-emerald-950/70 text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60 transition">Admin</button>
+            <button type="button" data-user-filter="member" class="user-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-emerald-950/70 text-emerald-100 hover:bg-emerald-800 border border-emerald-700/60 transition">Member</button>
           </div>
           <div id="userAccountsList" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
         </div>
@@ -3121,7 +3115,7 @@
         username: uname,
         email: userEmail,
         role: adminFlag ? 'admin' : 'user',
-        coins: adminFlag ? 9999 : 20,
+        coins: adminFlag ? 9999 : 0,
         vip: adminFlag,
         vip_status: adminFlag ? 'active' : 'none',
         vip_started_at: adminFlag ? new Date().toISOString() : null,
@@ -3294,7 +3288,7 @@
             username: uname,
             email: emailVal,
             role: adminFlag ? 'admin' : 'user',
-            coins: adminFlag ? 9999 : 20,
+            coins: adminFlag ? 9999 : 0,
             vip: adminFlag,
             vip_status: adminFlag ? 'active' : 'none',
             vip_started_at: adminFlag ? new Date().toISOString() : null,
@@ -3328,6 +3322,7 @@
           await withTimeout(loadAdminDataFromSupabase(), 4000, null);
         }
         updateHeaderWallet();
+        if (typeof initSupportChatForSession === 'function') initSupportChatForSession();
         renderSeriesGrid();
       } finally {
         isEnteringPortal = false;
@@ -3509,15 +3504,7 @@
       watchView.classList.add('hidden');
       adminView.classList.remove('hidden');
 
-      const ownerOnlyTabs = ['slips', 'users', 'coins'];
-      document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
-        const t = btn.dataset.adminTab;
-        if (isUploaderRole() && ownerOnlyTabs.includes(t)) {
-          btn.classList.add('hidden');
-        } else {
-          btn.classList.remove('hidden');
-        }
-      });
+      syncAdminTabVisibilityForRole();
 
       const epCoinsWrap = document.getElementById('uploadEpCoinsWrap');
       const epCoinsNote = document.getElementById('uploadEpCoinsLockedNote');
@@ -3531,6 +3518,9 @@
       }
 
       if (isUploaderRole()) {
+        if (adminSlipsTab) adminSlipsTab.classList.add('hidden');
+        if (adminUsersTab) adminUsersTab.classList.add('hidden');
+        if (adminCoinsTab) adminCoinsTab.classList.add('hidden');
         const uploadBtn = document.querySelector('.admin-tab-btn[data-admin-tab="upload"]');
         if (uploadBtn) uploadBtn.click();
         try {
@@ -4087,21 +4077,44 @@
       return isAdminRole() || isUploaderRole();
     }
 
+    const OWNER_ONLY_ADMIN_TABS = ['slips', 'users', 'coins'];
+
+    function syncAdminTabVisibilityForRole() {
+      const uploaderOnly = isUploaderRole();
+      document.querySelectorAll('.admin-tab-btn').forEach((b) => {
+        const isOwnerOnly = OWNER_ONLY_ADMIN_TABS.includes(b.dataset.adminTab);
+        const hideBtn = uploaderOnly && isOwnerOnly;
+        b.classList.toggle('hidden', hideBtn);
+        b.style.display = hideBtn ? 'none' : '';
+      });
+      if (uploaderOnly) {
+        if (adminSlipsTab) { adminSlipsTab.classList.add('hidden'); adminSlipsTab.style.display = 'none'; }
+        if (adminUsersTab) { adminUsersTab.classList.add('hidden'); adminUsersTab.style.display = 'none'; }
+        if (adminCoinsTab) { adminCoinsTab.classList.add('hidden'); adminCoinsTab.style.display = 'none'; }
+      } else {
+        if (adminSlipsTab) adminSlipsTab.style.display = '';
+        if (adminUsersTab) adminUsersTab.style.display = '';
+        if (adminCoinsTab) adminCoinsTab.style.display = '';
+      }
+    }
+
     document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.adminTab;
+        if (isUploaderRole() && OWNER_ONLY_ADMIN_TABS.includes(tab)) return;
         document.querySelectorAll('.admin-tab-btn').forEach((b) => {
           b.className = b === btn
             ? 'admin-tab-btn px-4 py-3 sm:py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-amber-400 to-emerald-400 text-emerald-950 transition flex items-center justify-center sm:justify-start gap-2 shadow-md shadow-amber-500/15'
             : 'admin-tab-btn px-4 py-3 sm:py-2.5 rounded-xl text-sm font-semibold bg-emerald-900/75 text-emerald-100 hover:bg-emerald-800 border border-emerald-700/70 transition flex items-center justify-center sm:justify-start gap-2';
         });
+        syncAdminTabVisibilityForRole();
         adminSlipsTab.classList.toggle('hidden', tab !== 'slips');
         adminUploadTab.classList.toggle('hidden', tab !== 'upload');
         adminUsersTab.classList.toggle('hidden', tab !== 'users');
         adminCoinsTab.classList.toggle('hidden', tab !== 'coins');
         const chatTabEl = document.getElementById('adminChatTab');
         if (chatTabEl) chatTabEl.classList.toggle('hidden', tab !== 'chat');
-        if (tab === 'coins') renderAdminCoinPanel();
+        if (tab === 'coins' && isAdminRole()) renderAdminCoinPanel();
         if (tab === 'chat' && typeof startAdminChatThreadsListener === 'function') startAdminChatThreadsListener();
       });
     });
@@ -4807,16 +4820,15 @@
     function renderAdminUsers() {
       userAccountsList.innerHTML = '';
       const q = adminUserSearch.value.trim().toLowerCase();
-      const vipCount = userAccounts.filter((u) => isProfileVipActive(u)).length;
-      adminUserStats.textContent = `Total Members: ${userAccounts.length}`;
+      adminUserStats.textContent = `Total Accounts: ${userAccounts.length}`;
 
       const filteredUsers = userAccounts.filter((u) => {
-        const activeVip = isProfileVipActive(u);
+        const isUp = u.role === 'uploader';
         const matchSearch = !q || u.username.toLowerCase().includes(q);
         const matchFilter =
           adminUserFilter === 'all' ||
-          (adminUserFilter === 'vip' && activeVip) ||
-          (adminUserFilter === 'free' && !activeVip);
+          (adminUserFilter === 'admin' && isUp) ||
+          (adminUserFilter === 'member' && !isUp);
         return matchSearch && matchFilter;
       });
 
@@ -4826,34 +4838,23 @@
       }
 
       filteredUsers.forEach((u) => {
-        const activeVip = isProfileVipActive(u);
-        let vipInfoHtml = '';
-        let remainingLine = '';
-
-        if (activeVip) {
-          const mdh = getRemainingVipMDH(u.vip_until);
-          const monthsLabel = u.vip_months === 3 ? '3M' : '1M';
-          vipInfoHtml = `<span class="px-2 py-1 rounded-lg bg-emerald-500 text-emerald-950 text-[11px] font-bold">VIP ${monthsLabel} Active</span>`;
-          remainingLine = `<p class="text-xs font-mono text-amber-300 mt-1">Remaining: ${formatVipMDH(mdh)} (${mdh.months} လ ${mdh.days} ရက် ${mdh.hours} နာရီ)</p>`;
-        } else if (u.vip_status === 'stopped') {
-          vipInfoHtml = '<span class="px-2 py-1 rounded-lg bg-red-500/80 text-white text-[11px] font-semibold">Stopped by Admin</span>';
-          remainingLine = '<p class="text-xs font-mono text-red-300 mt-1">Remaining: 0 Months 0 Days 0 Hours</p>';
-        } else if (u.vip_until) {
-          vipInfoHtml = '<span class="px-2 py-1 rounded-lg bg-slate-600 text-slate-200 text-[11px] font-semibold">VIP Expired</span>';
-          remainingLine = '<p class="text-xs font-mono text-slate-400 mt-1">Remaining: 0 Months 0 Days 0 Hours</p>';
-        }
+        const isUp = u.role === 'uploader';
+        const roleBadgeHtml = isUp
+          ? '<span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold">Admin</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 text-[10px] font-semibold">Member</span>';
+        const coinOrPermitHtml = isUp
+          ? '<span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs font-semibold">Upload &amp; Chat</span>'
+          : `<span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-200 text-xs font-semibold">${u.coins} Coins</span>`;
 
         const row = document.createElement('div');
         row.className = 'rounded-xl bg-emerald-950/60 border border-emerald-800/60 px-4 py-3 flex flex-wrap items-center justify-between gap-2';
         row.innerHTML = `
           <div>
-            <p class="text-sm font-bold text-white flex items-center gap-2">${escapeHtml(u.username)}${u.role === 'uploader' ? '<span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold">Admin</span>' : ''}</p>
+            <p class="text-sm font-bold text-white flex items-center gap-2">${escapeHtml(u.username)}${roleBadgeHtml}</p>
             <p class="text-xs text-emerald-300/70">Joined: ${escapeHtml(new Date(u.created_at).toLocaleDateString())}</p>
-            ${remainingLine}
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-200 text-xs font-semibold">${u.coins} Coins</span>
-            ${vipInfoHtml}
+            ${coinOrPermitHtml}
           </div>
         `;
 
@@ -4954,15 +4955,7 @@
       }
     }
 
-    const createUserRoleEl = document.getElementById('createUserRole');
-    const createUserCoinsWrapEl = document.getElementById('createUserCoinsWrap');
-    if (createUserRoleEl && createUserCoinsWrapEl) {
-      createUserRoleEl.addEventListener('change', () => {
-        const isUp = createUserRoleEl.value === 'uploader';
-        createUserCoinsWrapEl.classList.toggle('hidden', isUp);
-        if (isUp) document.getElementById('createUserCoins').value = '0';
-      });
-    }
+
 
     createUserForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -4970,8 +4963,7 @@
 
       const uname = document.getElementById('createUsername').value.trim();
       const upass = document.getElementById('createUserPassword').value;
-      const roleSelect = document.getElementById('createUserRole');
-      const urole = roleSelect && roleSelect.value === 'uploader' ? 'uploader' : 'user';
+      const urole = 'uploader';
       const ucoins = urole === 'uploader' ? 0 : Math.max(0, Math.floor(Number(document.getElementById('createUserCoins').value) || 0));
       const uvipMonths = urole === 'uploader' ? 0 : (document.getElementById('createUserVip').checked ? 1 : 0);
       if (!uname || !upass) return;
@@ -5015,7 +5007,7 @@
         }
 
         createUserForm.reset();
-        document.getElementById('createUserCoins').value = '20';
+        document.getElementById('createUserCoins').value = '0';
         renderAdminUsers();
         showToast(`Created Firebase account "${uname}"!`);
       } catch (err) {
