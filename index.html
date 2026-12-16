@@ -3474,7 +3474,7 @@
       if (dlBtn) {
         const item = pendingEpisodesList.find((x) => x.id === dlBtn.dataset.apDownload);
         if (item) {
-          await downloadOwnerVideo(item.videoUrl, `${item.seriesTitle || 'ATS'}_Ep${item.epNum || 1}`, dlBtn);
+          await downloadOwnerVideo(item.videoUrl || item.video_url || item.videoSrc, `${item.seriesTitle || 'ATS'}_Ep${item.epNum || 1}`, dlBtn);
         }
         return;
       }
@@ -4247,7 +4247,7 @@
           dlEpBtn.innerHTML = '<i data-lucide="download" class="w-3.5 h-3.5"></i>';
           dlEpBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            downloadOwnerVideo(ep.videoUrl, `${currentSeries.title}_Ep${ep.num}`, dlEpBtn);
+            downloadOwnerVideo(ep.videoSrc || ep.videoUrl || ep.video_url, `${currentSeries.title}_Ep${ep.num}`, dlEpBtn);
           });
           epActions.appendChild(dlEpBtn);
           epActions.appendChild(editEpBtn);
@@ -5422,7 +5422,7 @@
         const dlRowBtn = row.querySelector('.owner-ep-dl-btn');
         if (dlRowBtn) {
           dlRowBtn.addEventListener('click', () => {
-            downloadOwnerVideo(ep.videoUrl, `${s.title}_Ep${ep.num}`, dlRowBtn);
+            downloadOwnerVideo(ep.videoSrc || ep.videoUrl || ep.video_url, `${s.title}_Ep${ep.num}`, dlRowBtn);
           });
         }
         const freeBtn = row.querySelector('.coin-free-toggle');
