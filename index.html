@@ -1677,7 +1677,7 @@
               Pending Video Approvals (From ATS Job Portal)
             </h2>
             <p class="text-xs sm:text-sm text-emerald-200/80 mt-0.5">
-              Owner Only: Ep 1 = Free (0 Coins), Ep 2+ = Auto 5 Coins. Preview, adjust Coins if needed, and Approve to publish.
+              Owner Only: Ep 1–7 = Free (0 Coins), Ep 8+ = Auto 5 Coins. Preview, adjust Coins if needed, and Approve to publish.
             </p>
           </div>
           <button type="button" id="refreshApprovalsBtn" class="px-3.5 py-2 rounded-xl bg-emerald-950/80 hover:bg-emerald-800 border border-emerald-700/60 text-xs font-semibold text-emerald-100 transition flex items-center gap-1.5">
@@ -1776,7 +1776,7 @@
           </div>
           <div id="uploadEpCoinsLockedNote" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-400/35 text-xs text-amber-200">
             <span class="font-bold text-amber-300">Auto Pricing (Admin):</span>
-            <span id="uploadEpCoinsLockedVal">Ep 1 = Free (0 Coins) • Ep 2+ = 5 Coins</span>
+            <span id="uploadEpCoinsLockedVal">Ep 1–7 = Free (0 Coins) • Ep 8+ = 5 Coins</span>
           </div>
           <div>
             <label class="block text-xs font-medium text-emerald-200 mb-1">Video File (.mp4, .webm)</label>
@@ -1814,7 +1814,7 @@
             <span>Create Admin Account</span>
           </h3>
           <p class="text-xs text-emerald-200/75 leading-relaxed">
-            Admin permit: Upload Video (Ep 1 Free, Ep 2+ = 5 Coins locked) &amp; Support Chat only. No Payment Slips or Coin settings.
+            Admin permit: Upload Video (Ep 1–7 Free, Ep 8+ = 5 Coins locked) &amp; Support Chat only. No Payment Slips or Coin settings.
           </p>
           <div>
             <label class="block text-xs font-medium text-emerald-200 mb-1">Admin Username</label>
@@ -1871,7 +1871,7 @@
 
           <div class="flex flex-wrap gap-2">
             <button type="button" id="presetEp1FreeBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-semibold text-emerald-200 transition">
-              Ep 1 Free, Others 5 Coins
+              Ep 1–7 Free, Ep 8+ = 5 Coins
             </button>
             <button type="button" id="presetAll5Btn" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-semibold text-amber-200 transition">
               All 5 Coins
@@ -3346,6 +3346,58 @@
       }
     }
 
+    async function downloadOwnerVideo(videoUrl, rawFilename, btnEl) {
+      if (!isAdminRole()) return;
+      if (!videoUrl) {
+        showToast('Video URL မရှိပါ။', 'error');
+        return;
+      }
+      const safeName = String(rawFilename || 'ats_drama_video')
+        .replace(/[^a-zA-Z0-9_\-\.\u1000-\u109F]+/g, '_')
+        .replace(/^_+|_+$/g, '') || 'ats_drama_video';
+      const finalName = safeName.toLowerCase().endsWith('.mp4') ? safeName : `${safeName}.mp4`;
+      const origHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Downloading...';
+      }
+      showToast(`${finalName} ကို ဖုန်းထဲသို့ Download ဆွဲနေပါသည်...`);
+      try {
+        const resp = await fetch(videoUrl, { mode: 'cors' });
+        if (!resp.ok) throw new Error('Fetch failed');
+        const blob = await resp.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = finalName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+        showToast(`${finalName} Download ပြီးပါပြီ (Phone Gallery / Downloads ထဲတွင် စစ်ဆေးပါ)`);
+      } catch (err) {
+        let fallbackUrl = videoUrl;
+        if (fallbackUrl.includes('/video/upload/') && !fallbackUrl.includes('fl_attachment')) {
+          fallbackUrl = fallbackUrl.replace('/video/upload/', '/video/upload/fl_attachment/');
+        }
+        const a = document.createElement('a');
+        a.href = fallbackUrl;
+        a.download = finalName;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`${finalName} Download စတင်နေပါသည်...`);
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = origHtml;
+          safeCreateIcons();
+        }
+      }
+    }
+
     function renderPendingApprovals() {
       const container = document.getElementById('adminApprovalsList');
       if (!container || !isAdminRole()) return;
@@ -3357,7 +3409,7 @@
       container.innerHTML = '';
       pendingApprovalEpisodes.forEach((item) => {
         const epNum = Math.max(1, Number(item.episodeNumber || 1));
-        const defaultCoins = epNum === 1 ? 0 : Math.max(5, Number(item.coins ?? 5));
+        const defaultCoins = epNum <= 7 ? 0 : Math.max(5, Number(item.coins ?? 5));
         const card = document.createElement('div');
         card.className = 'rounded-2xl bg-emerald-900/60 border border-emerald-700/60 p-4 space-y-3';
         card.innerHTML = `
@@ -3389,13 +3441,16 @@
               </select>
             </div>
             <div>
-              <label class="block text-emerald-200/80 mb-1">Coins (Ep 1=0, Ep 2+=5)</label>
+              <label class="block text-emerald-200/80 mb-1">Coins (Ep 1–7=0, Ep 8+=5)</label>
               <input type="number" min="0" max="999" data-ap-coins="${item.id}" value="${defaultCoins}" class="w-full px-3 py-2 rounded-xl bg-emerald-950/80 border border-amber-400/50 text-amber-200 font-bold" />
             </div>
           </div>
           <div class="flex items-center gap-2 pt-1">
             <button type="button" data-ap-approve="${item.id}" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold text-xs transition">
               Approve &amp; Publish
+            </button>
+            <button type="button" data-ap-download="${item.id}" class="py-2.5 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-bold text-xs transition" title="Download MP4 to Phone">
+              Download
             </button>
             <button type="button" data-ap-reject="${item.id}" class="py-2.5 px-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-red-200 font-bold text-xs transition">
               Reject
@@ -3415,6 +3470,14 @@
 
     document.getElementById('adminApprovalsList')?.addEventListener('click', async (e) => {
       if (!isAdminRole() || !isFirebaseReady()) return;
+      const dlBtn = e.target.closest('[data-ap-download]');
+      if (dlBtn) {
+        const item = pendingEpisodesList.find((x) => x.id === dlBtn.dataset.apDownload);
+        if (item) {
+          await downloadOwnerVideo(item.videoUrl, `${item.seriesTitle || 'ATS'}_Ep${item.epNum || 1}`, dlBtn);
+        }
+        return;
+      }
       const appBtn = e.target.closest('[data-ap-approve]');
       if (appBtn) {
         const id = appBtn.dataset.apApprove;
@@ -4174,6 +4237,19 @@
             e.stopPropagation();
             requestDeleteEpisode(currentSeries.id, idx);
           });
+          const dlEpBtn = document.createElement('button');
+          dlEpBtn.type = 'button';
+          dlEpBtn.title = 'Download Video (Owner Only)';
+          dlEpBtn.setAttribute('aria-label', `Download Episode ${ep.num}`);
+          dlEpBtn.className = isActive
+            ? 'p-1 rounded-md bg-cyan-950/20 hover:bg-cyan-950/35 text-emerald-950 transition'
+            : 'p-1 rounded-md bg-cyan-500/20 hover:bg-cyan-500/40 text-cyan-200 transition';
+          dlEpBtn.innerHTML = '<i data-lucide="download" class="w-3.5 h-3.5"></i>';
+          dlEpBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            downloadOwnerVideo(ep.videoUrl, `${currentSeries.title}_Ep${ep.num}`, dlEpBtn);
+          });
+          epActions.appendChild(dlEpBtn);
           epActions.appendChild(editEpBtn);
           epActions.appendChild(delEpBtn);
           row.appendChild(epActions);
@@ -5193,12 +5269,12 @@
       if (epPreview) epPreview.textContent = `Episode ${nextAutoEp}`;
       const ownerCoinsInput = document.getElementById('uploadEpCoins');
       if (ownerCoinsInput && isAdminRole()) {
-        ownerCoinsInput.value = nextAutoEp === 1 ? '0' : '5';
+        ownerCoinsInput.value = nextAutoEp <= 7 ? '0' : '5';
       }
       const lockedValEl = document.getElementById('uploadEpCoinsLockedVal');
       if (lockedValEl) {
-        lockedValEl.textContent = nextAutoEp === 1
-          ? 'Ep 1 = Free (0 Coins) • Ep 2+ = 5 Coins'
+        lockedValEl.textContent = nextAutoEp <= 7
+          ? `Ep ${nextAutoEp} = Free (0 Coins) • Ep 1–7 Free`
           : `Ep ${nextAutoEp} = 5 Coins (Auto Locked)`;
       }
       if (durPreview && durInput && !document.getElementById('uploadVideoFile').files[0]) {
@@ -5228,13 +5304,16 @@
       if (!canUploadVideo() || !isFirebaseReady()) return;
 
       const seriesId = uploadTargetSeries.value;
-      const coinPrice = isUploaderRole()
-        ? (nextNum === 1 ? 0 : 5)
-        : Math.max(0, Math.floor(Number(document.getElementById('uploadEpCoins').value) || 0));
       const videoFile = document.getElementById('uploadVideoFile').files[0];
       const videoUrl = document.getElementById('uploadVideoUrl').value.trim();
       const target = seriesList.find((s) => s.id === seriesId);
       if (!target) return;
+
+      const maxEpNum = target.episodes.reduce((m, item) => Math.max(m, Number(item.num) || 0), 0);
+      const nextNum = maxEpNum + 1;
+      const coinPrice = isUploaderRole()
+        ? (nextNum <= 7 ? 0 : 5)
+        : Math.max(0, Math.floor(Number(document.getElementById('uploadEpCoins').value) || 0));
 
       if (!videoFile && !videoUrl) {
         showToast('Please select a video file or paste a Video URL.', 'error');
@@ -5246,8 +5325,6 @@
       btn.textContent = videoFile ? 'Uploading Video...' : 'Adding Episode...';
 
       try {
-        const maxEpNum = target.episodes.reduce((m, item) => Math.max(m, Number(item.num) || 0), 0);
-        const nextNum = maxEpNum + 1;
         const epTitle = `Episode ${nextNum}`;
         let duration = (document.getElementById('uploadEpDuration')?.value || '').trim();
         if (videoFile && (!duration || duration === 'Auto')) {
@@ -5323,6 +5400,10 @@
             <p class="text-[11px] text-emerald-300/75 font-mono">${escapeHtml(ep.duration)}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
+            <button type="button" class="owner-ep-dl-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/40 transition flex items-center gap-1" title="Download MP4 to Phone">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Download</span>
+            </button>
             <button type="button" class="coin-free-toggle px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${cost === 0 ? 'bg-emerald-500 text-emerald-950 border-emerald-400' : 'bg-emerald-900/70 text-emerald-200 border-emerald-700 hover:bg-emerald-800'}">
               Free (0)
             </button>
@@ -5338,6 +5419,12 @@
             <span class="text-xs text-emerald-200/80">Coins</span>
           </div>
         `;
+        const dlRowBtn = row.querySelector('.owner-ep-dl-btn');
+        if (dlRowBtn) {
+          dlRowBtn.addEventListener('click', () => {
+            downloadOwnerVideo(ep.videoUrl, `${s.title}_Ep${ep.num}`, dlRowBtn);
+          });
+        }
         const freeBtn = row.querySelector('.coin-free-toggle');
         const numInput = row.querySelector('.admin-ep-coin-input');
 
@@ -5361,7 +5448,7 @@
 
     presetEp1FreeBtn.addEventListener('click', () => {
       adminCoinRows.querySelectorAll('.admin-ep-coin-input').forEach((inp) => {
-        inp.value = Number(inp.dataset.epNum) === 1 ? '0' : '5';
+        inp.value = Number(inp.dataset.epNum) <= 7 ? '0' : '5';
         inp.dispatchEvent(new Event('input'));
       });
     });
